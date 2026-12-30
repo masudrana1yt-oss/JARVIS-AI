@@ -1,0 +1,3 @@
+const open=()=>new Promise<IDBDatabase>((ok,no)=>{const r=indexedDB.open('jarvis',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+export async function load<T>(k:string,d:T){const db=await open();return new Promise<T>((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result??d);r.onerror=()=>no(r.error)})}
+export async function save(k:string,v:unknown){const db=await open();return new Promise<void>((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
